@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anish Kumar | Full Stack Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ff41;
+            --secondary: #00d4ff;
+            --accent: #ff00ff;
+            --bg: #0a0e14;
+            --bg-secondary: #0f1419;
+            --text: #c5cdd9;
+            --error: #ff3333;
+            --warning: #ffaa00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s, border-color 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Scanline Effect */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 9998;
+            animation: scanline-move 8s linear infinite;
+        }
+
+        @keyframes scanline-move {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Matrix Rain Background */
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.08;
+            z-index: 0;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header/Terminal Window */
+        .terminal-header {
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary);
+            border-radius: 8px 8px 0 0;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            animation: glitch 8s infinite;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .btn-close { background: var(--error); }
+        .btn-minimize { background: var(--warning); }
+        .btn-maximize { background: var(--primary); }
+
+        .terminal-title {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-left: auto;
+        }
+
+        /* Terminal Body */
+        .terminal-body {
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 2rem;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            position: relative;
+        }
+
+        /* Glitch Effect */
+        @keyframes glitch {
+            0%, 90%, 100% {
+                transform: translate(0);
+                filter: hue-rotate(0deg);
+            }
+            92% {
+                transform: translate(-2px, 2px);
+                filter: hue-rotate(90deg);
+            }
+            94% {
+                transform: translate(2px, -2px);
+                filter: hue-rotate(-90deg);
+            }
+            96% {
+                transform: translate(-2px, -2px);
+            }
+        }
+
+        /* ASCII Art Header */
+        .ascii-art {
+            color: var(--primary);
+            font-size: 0.7rem;
+            line-height: 1.2;
+            white-space: pre;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px var(--primary);
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            51% { opacity: 1; }
+            52% { opacity: 0.9; }
+            53% { opacity: 1; }
+        }
+
+        /* Typing Effect */
+        .typed-text {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            border-right: 3px solid var(--primary);
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { border-color: var(--primary); }
+            50%, 100% { border-color: transparent; }
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--secondary);
+            margin: 3rem 0 1.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.2rem;
+            position: relative;
+            display: inline-block;
+            text-shadow: 0 0 20px var(--secondary);
+        }
+
+        .section-header::before {
+            content: '> ';
+            color: var(--primary);
+        }
+
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--secondary), transparent);
+            animation: expand-line 1s ease-out;
+        }
+
+        @keyframes expand-line {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .info-card {
+            background: rgba(15, 20, 25, 0.8);
+            border: 1px solid var(--primary);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .info-card:hover::before {
+            left: 100%;
+        }
+
+        .info-card:hover {
+            border-color: var(--secondary);
+            transform: translateX(5px);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+        }
+
+        .info-label {
+            color: var(--warning);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        /* Skills Matrix */
+        .skills-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .skill-item {
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid var(--primary);
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .skill-item::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, transparent, rgba(0, 255, 65, 0.2));
+            transition: height 0.3s;
+            z-index: -1;
+        }
+
+        .skill-item:hover::before {
+            height: 100%;
+        }
+
+        .skill-item:hover {
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .skill-name {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .skill-level {
+            height: 4px;
+            background: rgba(0, 255, 65, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: load-skill 2s ease-out;
+        }
+
+        @keyframes load-skill {
+            from { width: 0; }
+        }
+
+        /* Projects */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .project-card {
+            background: rgba(15, 20, 25, 0.9);
+            border: 2px solid var(--primary);
+            padding: 2rem;
+            position: relative;
+            transition: all 0.3s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+        }
+
+        .project-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        }
+
+        .project-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 255, 65, 0.3);
+        }
+
+        .project-header {
+            color: var(--secondary);
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .project-description {
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .tag:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Command Line */
+        .command-line {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--primary);
+            padding: 1rem;
+            margin: 2rem 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .cmd-prompt {
+            color: var(--primary);
+        }
+
+        .cmd-input {
+            color: var(--secondary);
+            margin-left: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--primary);
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .social-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .social-link::before {
+            content: '[';
+            color: var(--secondary);
+        }
+
+        .social-link::after {
+            content: ']';
+            color: var(--secondary);
+        }
+
+        .social-link:hover {
+            color: var(--secondary);
+            text-shadow: 0 0 20px var(--secondary);
+            transform: scale(1.1);
+        }
+
+        /* Hexagon Pattern */
+        .hex-pattern {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            opacity: 0.03;
+            background-image: 
+                repeating-linear-gradient(60deg, transparent 0, transparent 10px, var(--primary) 10px, var(--primary) 11px),
+                repeating-linear-gradient(120deg, transparent 0, transparent 10px, var(--primary) 10px, var(--primary) 11px),
+                repeating-linear-gradient(180deg, transparent 0, transparent 10px, var(--primary) 10px, var(--primary) 11px);
+            z-index: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .ascii-art {
+                font-size: 0.5rem;
+            }
+
+            .section-header {
+                font-size: 1.5rem;
+            }
+
+            .projects-grid,
+            .info-grid,
+            .skills-matrix {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .fade-in-delay-1 { animation-delay: 0.1s; animation-fill-mode: both; }
+        .fade-in-delay-2 { animation-delay: 0.2s; animation-fill-mode: both; }
+        .fade-in-delay-3 { animation-delay: 0.3s; animation-fill-mode: both; }
+        .fade-in-delay-4 { animation-delay: 0.4s; animation-fill-mode: both; }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <canvas id="matrix"></canvas>
+
+    <!-- Scanline Effect -->
+    <div class="scanline"></div>
+
+    <!-- Hex Pattern -->
+    <div class="hex-pattern"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <div class="container">
+        <!-- Terminal Window -->
+        <div class="terminal-header fade-in">
+            <div class="terminal-buttons">
+                <div class="terminal-button btn-close"></div>
+                <div class="terminal-button btn-minimize"></div>
+                <div class="terminal-button btn-maximize"></div>
+            </div>
+            <div class="terminal-title">Anish@portfolio:~👋</div>
+        </div>
+
+        <div class="terminal-body fade-in-delay-1">
+            <!-- ASCII Art -->
+            <div class="ascii-art">
+ ██████╗  ██████╗ ██████╗ ████████╗███████╗ ██████╗ ██╗     ██╗ ██████╗ 
+ ██╔══██╗██╔═══██╗██╔══██╗╚══██╔══╝██╔════╝██╔═══██╗██║     ██║██╔═══██╗
+ ██████╔╝██║   ██║██████╔╝   ██║   █████╗  ██║   ██║██║     ██║██║   ██║
+ ██╔═══╝ ██║   ██║██╔══██╗   ██║   ██╔══╝  ██║   ██║██║     ██║██║   ██║
+ ██║     ╚██████╔╝██║  ██║   ██║   ██║     ╚██████╔╝███████╗██║╚██████╔╝
+ ╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝      ╚═════╝ ╚══════╝╚═╝ ╚═════╝ 
+           ...Anish Hack your cursor here 🤖 </div>
+
+            <!-- Typed Introduction -->
+            <div class="typed-text fade-in-delay-2">
+                <span id="typed"></span>
+            </div>
+
+            <!-- About Section -->
+            <div class="section-header fade-in-delay-3">My Information</div>
+            <div class="info-grid fade-in-delay-4">
+                <div class="info-card">
+                    <div class="info-label">$ who am i</div>
+                    <div class="info-value">Anish Kumar - Full Stack & Python</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">$ location</div>
+                    <div class="info-value">Bhopal, India</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">$ education</div>
+                    <div class="info-value">LNCT Group of College</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">$ status</div>
+                    <div class="info-value">AI/ML Student | Available for Opportunities</div>
+                </div>
+            </div>
+
+            <!-- Skills Section -->
+            <div class="section-header fade-in-delay-4">Core Competencies</div>
+            <div class="skills-matrix">
+                <div class="skill-item">
+                    <div class="skill-name">JavaScript ES6</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 90%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">React</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">Node.js / Express</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 88%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">Python</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 82%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">SQL / PostgreSQL</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">HTML / CSS</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 92%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">Git / GitHub</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">EJS / Bootstrap</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 87%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">APIs / REST</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 83%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">Authentication & Security</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 78%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">jQuery</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 80%"></div>
+                    </div>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-name">UNIX Command Line</div>
+                    <div class="skill-level">
+                        <div class="skill-progress" style="width: 75%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Section -->
+            <div class="section-header">Recent Projects</div>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-header">Authentication System</div>
+                    <div class="project-description">
+                        Secure authentication and authorization system with user registration, 
+                        login functionality, and session management using modern security practices.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">EJS</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">Security</span>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">Family Travel Tracker</div>
+                    <div class="project-description">
+                        Interactive travel tracking application allowing families to log and 
+                        visualize their travel destinations with database integration.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">EJS</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">PostgreSQL</span>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">Permalist Application</div>
+                    <div class="project-description">
+                        Full-stack task management system with CRUD operations, 
+                        persistent storage, and dynamic UI updates for productivity tracking.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">EJS</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">Node.js</span>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">Simon Game</div>
+                    <div class="project-description">
+                        Interactive memory game with progressive difficulty levels, 
+                        sound effects, and score tracking using vanilla JavaScript.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">DOM</span>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">React Application</div>
+                    <div class="project-description">
+                        Modern React-based web application showcasing component-based 
+                        architecture, state management, and responsive design principles.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">React</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">HTML</span>
+                    </div>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">Joke Generator</div>
+                    <div class="project-description">
+                        API-powered joke generator with styled UI, featuring random joke 
+                        fetching and smooth transitions for entertainment.
+                    </div>
+                    <div class="project-tags">
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">EJS</span>
+                        <span class="tag">APIs</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Command Line Example -->
+            <div class="section-header">Quick Access</div>
+            <div class="command-line">
+                <div><span class="cmd-prompt">Anish@portfolio:~👋</span><span class="cmd-input"> Get contact.txt</span></div>
+                <div style="margin-top: 1rem; color: var(--text);">
+                    email: anishsinghrajput77777@gmail.com<br>
+                    phone: +91 96086057**<br>
+                    location: Anand Nagar, Bhopal<br>
+                    github: github.com/Ram77-code<br>
+                    linkedin: linkedin.com/in/anish-kumar-84136032a/<br>
+                    stackoverflow: stackoverflow.com/users/30629985/anish-singh-rajput
+                </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="section-header">Certifications and Degree</div>
+            <div class="command-line">
+                <div style="color: var(--text);">
+                    ✓ Full Stack Developer Certification - Udemy<br>
+                    ✓ Python Developer Certification - Udemy<br>
+                    ✓ Computer Science Bachelor's Degree (In Progress) - LNCT Group of College
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div class="social-links">
+                    <a href="https://github.com/Ram77-code" class="social-link" target="_blank">GitHub</a>
+                    <a href="https://linkedin.com/in/anish-kumar-84136032a/" class="social-link" target="_blank">LinkedIn</a>
+                    <a href="mailto:anishsinghrajput77777@gmail.com" class="social-link">Email</a>
+                </div>
+                <p style="color: var(--primary); margin-top: 2rem;">
+                    © 2026 Anish Kumar | Coded with passion and precision
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 14, 20, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+        });
+
+        // Typing Effect
+        const phrases = [
+            'Initializing portfolio...',
+            'Loading Anish Kumar profile...',
+            'Full Stack Developer // CS Student',
+            'Building the future, one line at a time.'
+        ];
+
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typedElement = document.getElementById('typed');
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typedElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typedElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 50 : 100;
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                typeSpeed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+
+        setTimeout(type, 1000);
+
+        // Glitch effect on hover
+        document.querySelectorAll('.project-card, .info-card, .skill-item').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.animation = 'glitch 0.3s';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 300);
+            });
+        });
+
+        // Console Easter Egg
+        console.log('%c⚠ ACCESS GRANTED ⚠', 'color: #00ff41; font-size: 20px; font-weight: bold; text-shadow: 0 0 10px #00ff41;');
